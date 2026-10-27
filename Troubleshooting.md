@@ -9,7 +9,7 @@ with the job's log (**Copy log** on the clip's page) and its `<clip>_settings.tx
 
 **Contents:** [Setup and downloads](#setup-and-downloads) · [ffmpeg](#ffmpeg) · [The engine](#the-engine) ·
 [Job errors](#job-errors) · [Can't read this clip](#cant-read-this-clip) · [TensorRT wasn't used](#tensorrt-wasnt-used) ·
-[Other messages](#other-messages)
+[The command line](#the-command-line) · [Other messages](#other-messages)
 
 ## Setup and downloads
 
@@ -127,6 +127,9 @@ smaller windows by itself before giving up, if the memory ran out before any fra
 | Hint video `<file>`: `<w>x<h>` is larger than the engine takes (16384 pixels in each direction) | Render the hint smaller. |
 | No frames found under `<folder>` | The folder has no `.exr`, `.png`, `.jpg` or `.jpeg` frames. |
 | input not found: `<path>` | The clip or hint was moved, renamed or is on a drive that isn't connected. |
+| Could not open video: `<file>` (`<what ffprobe said>`) | ffprobe couldn't read the file: usually a damaged file, or a codec your ffmpeg can't decode. |
+| No hint frame found at `<path>` | The first-frame matte isn't at that path, or the folder has no image in it. Choose the hint again. |
+| Portrait clips (taller than wide, here `<w>x<h>`) need the 2.0.0-onnx.3 models or newer: this models folder's C-RADIO only takes landscape or square frames. | An older model set was chosen by hand on the Engine page. Set the models back to **Automatic** (the app's set is `2.0.0-onnx.4`). |
 
 ### DNxHR 444 needs a frame of at least 256x120; this clip is `<w>x<h>` (H.264 takes any size)
 
@@ -147,6 +150,10 @@ again, or set the Engine page's models choice back to Automatic.
 > Can't write the output folder `<folder>`: not allowed to write there / the drive is read-only / the disk is full (`<details>`)
 
 Also: "Couldn't create the output folder `<folder>`: `<reason>`".
+
+And for the job's temporary files (the cache folder, or the command line's `--temp`): "Can't write the job's
+temporary files: `<reason>` (`<details>`)". Free up space on that drive, or choose another cache folder in
+**App settings → Storage**.
 
 **Fix:** free up space, or choose a folder you can write to: **App settings → Results → Where results go** (for clips
 added from then on). Started files of a failed job are removed; earlier results in the folder are left alone.
@@ -179,7 +186,6 @@ didn't ask for TensorRT; "not used" means the engine couldn't use it for this jo
 | Message | Cause and fix |
 | --- | --- |
 | not asked: TensorRT is off (Engine settings) | Switch it on in Engine settings, TensorRT. |
-| not asked: TensorRT runs on the ONNX Runtime engine only, not the PyTorch engine | The clip ran on the PyTorch benchmark reference engine. |
 | not asked: TensorRT's parts weren't installed when the job started (Engine settings, TensorRT) | Finish TensorRT's download. |
 | not used: TensorRT for this resolution range isn't built yet | Jobs never wait on a build. Let the background build finish, or press **Build for this clip's size**. |
 | not used: TensorRT for this resolution is built for a window of `<n>` frames; this job's automatic window is `<m>` | A range is used only at the window it was built for (see [TensorRT](TensorRT#a-range-is-used-only-at-the-window-it-was-built-for)). A short clip or a memory limit can change the window. |
@@ -200,6 +206,13 @@ In Engine settings, TensorRT:
   again; what was built is kept.
 - The log line "TensorRT: the graphics driver or TensorRT changed; engines built for `<networks>` can't be used and
   were removed" means they're built again for the new driver.
+
+## The command line
+
+The `corridorkey` command line (in the next development build, 1.0.0-dev.2) prints the same engine messages as
+the app, and ends with an exit code that says what kind of problem it was and whether a retry can help: see
+[Command line, exit codes](Command-Line#exit-codes). In the app's [Console](Console), `doctor` checks the whole setup
+in one go and says how to fix each problem.
 
 ## Other messages
 

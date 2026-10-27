@@ -46,6 +46,13 @@ graphics cards aren't supported, and nothing falls back to the processor. The de
 - [Updates and channels](Updates-and-Channels): Stable and Development, updating on Linux and Windows
 - [Troubleshooting](Troubleshooting): every message the app shows, what it means and what to do
 - [Uninstall](Uninstall): removing the app and everything it downloaded
+
+For power users and studios (in the next development build, 1.0.0-dev.2):
+
+- [Command line](Command-Line): `corridorkey`, every command and flag, exit codes, progress lines, the report
+- [Render farm](Render-Farm): Deadline, AWS Deadline Cloud / OpenJD, OpenCue, Flamenco, or a shell loop
+- [Console](Console): the command line inside the app, with scripting, bookmarks, `doctor` and farm export
+
 - [Building from source](Building-from-Source): for developers
 - [What's coming](Whats-Coming)
 

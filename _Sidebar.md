@@ -16,6 +16,11 @@
 - [Troubleshooting](Troubleshooting)
 - [Uninstall](Uninstall)
 
+**Power users and farms**
+- [Command line](Command-Line)
+- [Render farm](Render-Farm)
+- [Console](Console)
+
 **More**
 - [Building from source](Building-from-Source)
 - [What's coming](Whats-Coming)

@@ -10,7 +10,7 @@ chose). Your clips and results are never removed by any of the steps below.
 | The app | the AppImage you downloaded (and, after updates, the previous version and a `CorridorKey-Desktop.AppImage` link next to it) | the install folder (Apps & features) |
 | GPU runtime and models (and TensorRT's libraries and models, Linux) | `~/.local/share/corridorkey-desktop` | `%LOCALAPPDATA%\corridorkey-desktop` |
 | Thumbnails, result stills, TensorRT engines built for your card | `~/.cache/corridorkey-desktop` | `%LOCALAPPDATA%\corridorkey-desktop\cache` |
-| Settings (a few KB) | `~/.config/corridorkey-desktop` | `%APPDATA%\corridorkey-desktop` |
+| Settings (a few KB), and from 1.0.0-dev.2 the Console's history (`console-history.jsonl`, the newest 5000 lines) and its log of `sudo` commands (`console-audit.jsonl`, never pruned) | `~/.config/corridorkey-desktop` | `%APPDATA%\corridorkey-desktop` |
 
 On Linux, `~/.local/share` and `~/.cache` are `$XDG_DATA_HOME` and `$XDG_CACHE_HOME` if you set those. How big each
 part is: the README's [Uninstall](https://github.com/MarcelineVPQ/corridorkey-desktop/blob/main/README.md#uninstall)

@@ -43,7 +43,7 @@ Self-update is off in a copy run from source.
 ## Checks
 
 ```
-npm run check          # TypeScript types, formatting, the gates, unit tests, the PyTorch engine's tests
+npm run check          # TypeScript types, formatting, the gates (the wiki's too), unit tests, the tools' tests
 npm run check:engine   # engine-rs: cargo fmt --check, cargo clippy -D warnings, cargo test
 npm run check:targets  # the engine's clippy for Windows and macOS, from Linux
 ```
@@ -63,13 +63,25 @@ build, the `x86_64-pc-windows-gnu` Rust target and MinGW for Windows). They run 
 `systemd-run --user` with a memory cap, so they expect a Linux desktop with systemd. How releases and the signed
 update feeds are made: [docs/RELEASING.md](https://github.com/MarcelineVPQ/corridorkey-desktop/blob/main/docs/RELEASING.md).
 
-## The benchmark reference
+## Comparing with the original
 
-The original CorridorKey 2.0 (PyTorch) can run inside the app as a reference, to compare speed and quality on the
-same machine: **Engine → Benchmark reference (advanced)**, pointed at a CorridorKey2.0 checkout with its venv and
-weights. It's not needed to use the app. The bench and comparison tools (`tools/engine_bench.mjs`,
-`tools/matte_compare.py`, `tools/side_by_side.py`) are described in the README,
-[Test it yourself](https://github.com/MarcelineVPQ/corridorkey-desktop/blob/main/README.md#test-it-yourself).
+The app runs only its Rust + ONNX Runtime engine; nothing PyTorch ships in it. The original CorridorKey 2.0
+(PyTorch) stays the benchmark reference through the repository's tools, which run it from its own CorridorKey2.0
+checkout and venv: `tools/vs_original.sh` (the same clips through both: speed and mattes compared) and
+`tools/engine_bench.mjs python` (speed), with `tools/matte_compare.py` and `tools/side_by_side.py`. They're described
+in the README,
+[Test it yourself](https://github.com/MarcelineVPQ/corridorkey-desktop/blob/main/README.md#test-it-yourself). None of
+it is needed to use or build the app.
+
+## The command line
+
+`tools/build_engine.sh` builds the command line, `corridorkey` (crate `ck-cli`), next to the engine, the same way; it
+ships beside the engine in every package (from the next development build, 1.0.0-dev.2). Its tests run without a
+model set or a graphics card: `cd engine-rs && cargo test -p ck-cli`. How to use it: [Command line](Command-Line).
+
+The wiki itself lives in the repository, in `docs/wiki/`: change a page there, in the same pull request as the change
+it describes. `npm run gates` checks it (`tools/check_wiki.mjs`: every command, flag, exit code and progress format of
+the command line, every Console command, the engine's messages, and the links).
 
 ## Contributing
 
