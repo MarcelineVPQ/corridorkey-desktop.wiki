@@ -62,7 +62,7 @@ from the settings you used last.
 | --- | --- |
 | **Hint** | No hint, a first-frame matte or a hint video, and how far to trust it. See [Hints](Hints). |
 | **Outputs** | Which files (Alpha, Foreground, Checker, Cutout), the format (Video or EXR sequence), the codec, despill. See [Outputs](Outputs). |
-| **Frame folder** | Frame sequences only: the frame rate (24 by default) and whether the frames are scene-linear. A folder of EXR frames starts scene-linear, PNG/JPEG display-coded; once you change it, new frame folders start with your choice. |
+| **Frame folder** | Frame sequences only: the frame rate (24 by default) and whether the frames are scene-linear. A folder of EXR frames starts scene-linear, PNG/JPEG display-coded; a change you make is that folder's alone. |
 | **Internal resolution** | **Full** runs the networks at the clip's own size; **¾**, **½** and **¼** run them smaller (the original's `--model_scale`, the plugin's Internal Resolution): faster and lighter, with less detail in the edges. The result is resized back to the clip's size. |
 | **Input precision** | **Bit depth**, off by default: every input is read exactly as CorridorKey 2.0 reads it, byte for byte. On reads 10/12-bit video and 16-bit PNG at full depth, which differs from CorridorKey 2.0 ([README](https://github.com/MarcelineVPQ/corridorkey-desktop/blob/main/README.md#deep-input-10--and-12-bit-plates-reach-the-model-in-full-10)). |
 | **Linear exposure** | Video clips only: brightness and contrast (around the **Contrast pivot**, 0.18 = mid grey) on the frames the networks see, for an under- or over-exposed plate. The foreground is turned back by the exact inverse, so the outputs keep the clip's own exposure. |
@@ -81,8 +81,8 @@ While a clip runs, its page shows:
 - **Progress:** the stages (Starting the engine, Loading the model, Reading the clip, Motion features (RVM),
   Foundation features in low-memory mode, Keying), **Frames written**, the **measured speed** and the elapsed time.
   Every number comes from the engine; nothing is guessed.
-- **Technology for this run:** what it really ran on (CUDA or TensorRT, and the precision), and on Linux why
-  TensorRT was or wasn't used.
+- **Technology for this run:** what it really ran on (CUDA or TensorRT, and the precision), the model set the engine
+  loaded (its version, such as 2.0.0-onnx.5, and its folder), and on Linux why TensorRT was or wasn't used.
 - **Memory used for this run:** the temporal window the engine really used, whether low-memory mode was on, the free
   graphics memory it saw when it started, the limit, and the runtime's peak estimate.
 - **Engine log:** the engine's own output.

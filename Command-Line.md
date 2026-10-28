@@ -1,7 +1,6 @@
 # Command line
 
-> **In the next development build, 1.0.0-dev.2.** 1.0.0-dev.1 doesn't have the command line. This page describes
-> it as it will ship; until then it's in the repository's source.
+> **New in 1.0.0-dev.2.** 1.0.0-dev.1 doesn't have the command line.
 
 `corridorkey` keys clips without the app's window: on a render farm (Deadline, AWS Deadline Cloud / Open Job
 Description, OpenCue, Flamenco), from a shell loop, or from a compositor's terminal. It is the same engine as the app,
@@ -36,6 +35,7 @@ A standalone farm archive per system is planned with the release packaging; unti
 | `corridorkey verify` | check that every requested frame is there and reads as a whole EXR (exit 0, or 9) |
 | `corridorkey prepare` | check the models, ONNX Runtime, the card, its free memory and ffmpeg before a farm's tasks start; `--tensorrt-size WxH` builds TensorRT for that size once |
 | `corridorkey info` | the version, model set, ONNX Runtime, provider, card, OpenColorIO and decoders (`--json`) |
+| `corridorkey run` | run a [Console](Console) script (`.ckcmd`) without the app's window: from cron, or as a farm's pre-job |
 | `corridorkey help [COMMAND]` | the help; `corridorkey COMMAND -h` too, with examples |
 
 ```sh
@@ -46,10 +46,13 @@ corridorkey render -i plates/sh010.####.exr -o key/sh010_key.####.exr --outputs 
 corridorkey verify -i plates/sh010.####.exr -o key/sh010_key.####.exr --outputs alpha
 
 # a worker, before the farm's tasks start
-corridorkey prepare --models /opt/ck/models/2.0.0-onnx.4 --ort /opt/ck/runtime/libonnxruntime.so.1.31.0
+corridorkey prepare --models /opt/ck/models/2.0.0-onnx.5 --ort /opt/ck/runtime/libonnxruntime.so.1.31.0
 
 # what this machine has
 corridorkey info --json
+
+# a Console script from cron, the same commands and rules as in the app (--keep-going: on past a failure)
+corridorkey run --keep-going ~/scripts/nightly.ckcmd
 ```
 
 Options are GNU style: `--frames 1001-1100` or `--frames=1001-1100`; short ones `-F 1001-1100`. `--` ends the options
@@ -59,6 +62,17 @@ argument exists: '--frames'").
 `verify` takes `render`'s arguments, so the render line with `verify` in place of `render` checks its own output. It
 prints each missing or cut file (`missing or incomplete: <path>`), then the frames as ranges, ready for a requeue:
 `missing frames: 1012-1015, 1040 (re-render them: -F 1012-1015,1040)`.
+
+`corridorkey run nightly.ckcmd` runs a [Console](Console#scripting) script with the app's own Console: the same
+commands, checks and folders it may write in (the app's settings: the results folder, the cache, the folders you
+allowed), the same audit log. It never replaces files: no one is there to confirm a `sudo` line, so a script that
+needs one stops before anything runs (write into the next free version instead, `-o key/sh010_v###/`). It needs the
+app installed next to it (exit 7 on a worker with only `corridorkey`) and starts it with no window and no graphics
+card (its own `--ck-headless` start, which runs nothing but this), prints each command's output as it goes and exits as
+the script ended. A farm's cancel (SIGTERM) and Ctrl+C stop it as Ctrl+C stops the Console (exit 130); on
+Windows, Ctrl+Break ends the script at once and says so (exit 143). On a Mac, start it from a shell, cron or your
+farm's worker: a start by launchd itself is refused (exit 2), so a LaunchAgent runs it through a shell,
+`/bin/sh -c 'corridorkey run ~/scripts/nightly.ckcmd; exit $?'` (with the `; exit $?` the shell stays its parent).
 
 For tools: `corridorkey __spec --json` prints the whole command line as JSON (every command, flag, value and
 example). The app's Console reads it, and this wiki's gate checks this page against it.
@@ -125,7 +139,8 @@ folder must hold only that sequence (the engine keys a whole folder, and says so
   with several the output's name goes before the number (`key_alpha.1001.exr`, `key_fg.1001.exr`). The settings file
   goes beside them. Patterns are for EXR; videos go in a folder.
 
-A name without a frame number (`-o out/key.exr`) is exit 2: give a folder or a pattern.
+A name without a frame number (`-o out/key.exr`) is exit 2: give a folder or a pattern. A pattern in the input
+folder (`-i plates/ -o plates/key.####.exr`) is exit 2 too: put the key frames in a folder of their own.
 
 **Your output is safe.** A run writes into a hidden folder of its own beside the output and renames the finished
 frames into place only when the whole job is done, all or nothing. A failed, stopped or killed run never leaves a frame
@@ -254,12 +269,12 @@ command line `--frames` picks the frames.
 | --- | --- | --- |
 | `--models DIR` | `CK_ENGINE_MODELS` | the ONNX model set's folder |
 | `--ort LIB` | `CK_ENGINE_ORT`, `ORT_DYLIB_PATH` | ONNX Runtime's library |
-| `--device auto\|cuda\|cpu\|coreml` | `CK_ENGINE_DEVICE` | the graphics card (default); the CPU (slow; tests); Core ML (macOS) |
+| `--device auto\|cuda\|cpu\|coreml\|migraphx` | `CK_ENGINE_DEVICE` | the graphics card (default); the CPU (slow; tests); Core ML (macOS); MIGraphX (an AMD card, Linux; untested on a real AMD card) |
 | `--gpu N\|UUID` | `CUDA_VISIBLE_DEVICES`, `CUE_GPU_CORES` | the card: an index in CUDA's order or a `GPU-…` / `MIG-…` UUID (Nuke's `--gpu`) |
 | `-t`, `--threads N` | `CK_ENGINE_THREADS` | CPU threads per network (0: ONNX Runtime's choice) |
 
 ```sh
-corridorkey render shot.mov -o out/ --models /opt/ck/models/2.0.0-onnx.4 --ort /opt/ck/runtime/libonnxruntime.so.1.31.0 --gpu 1
+corridorkey render shot.mov -o out/ --models /opt/ck/models/2.0.0-onnx.5 --ort /opt/ck/runtime/libonnxruntime.so.1.31.0 --gpu 1
 corridorkey render shot.mov -o out/ --gpu GPU-5f1c2a3b-0000-0000-0000-000000000000
 corridorkey render shot.mov -o out/ --device cpu --threads 8
 corridorkey render shot.mov -o out/ --device cpu -t 0
@@ -355,7 +370,7 @@ goes to stderr.
 | `exit_code`, `exit_reason` | the exit code and its name: `done`, `usage`, `input`, `output`, `no-gpu`, `out-of-graphics-memory`, `assets`, `engine`, `incomplete`, `interrupted`, `terminated` |
 | `message` | why it failed (null when it didn't) |
 | `input`, `output` | as given |
-| `models` | `{"dir", "set"}`: the folder and its version (`2.0.0-onnx.4`) |
+| `models` | `{"dir", "set"}`: the folder and its version (`2.0.0-onnx.5`) |
 | `onnxruntime` | ONNX Runtime's version |
 | `provider`, `precision`, `provider_fallback` | what ran the job (`cuda`, `tensorrt`, `tensorrt+cuda`, `cpu`, `coreml`; `fp16` / `fp32`) and why TensorRT wasn't used, if asked for |
 | `gpu` | `{"name", "driver", "vram_total_mb"}` or null |

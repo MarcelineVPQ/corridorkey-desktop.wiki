@@ -86,6 +86,14 @@ ffmpeg the way your system recommends.
 page: it lists the engine program, the models folder and the ONNX Runtime library it uses, and what's missing. If
 files are missing, **Open the setup** downloads them again.
 
+### Windows Defender quarantined `corridorkey.exe`
+
+**Cause:** the Windows builds aren't code-signed yet, and Defender's machine-learning check can flag the app's
+unsigned command-line program (`resources\engine\corridorkey.exe`) as `Trojan:Win32/Bearfoos.A!ml`. It is a false
+positive: the program is built from this repository's open source, and each new build is sent to Microsoft to clear
+it. **Fix:** in Windows Security, **Protection history**, choose the entry and **Restore** (or **Allow on device**),
+then run the job again.
+
 ### The engine stopped unexpectedly (`<signal or exit code>`).
 
 **Cause:** the engine process ended in the middle of a job (it crashed, or something outside the app ended it). The page shows the engine's last error output under the message. **Fix:** press **Run again**. If
@@ -106,6 +114,14 @@ On a Mac the message is:
 
 **Cause:** the engine was started without `--device coreml` (the app always passes it; this comes from the command
 line). **Fix:** pass `--device coreml`, or set `CK_ENGINE_DEVICE=coreml`.
+
+On Linux with AMD's MIGraphX provider plugin installed (an AMD card; untested on a real AMD card so far) the message
+is:
+
+> CorridorKey found no AMD graphics card ROCm can use (HIP sees no device, or the amdgpu driver's memory files are missing; check rocminfo).
+
+**Cause:** the MIGraphX plugin loaded, but ROCm sees no AMD card the engine can read. **Fix:** check that `rocminfo`
+lists the card and that the amdgpu driver is loaded.
 
 ### The graphics card ran out of memory
 
@@ -136,7 +152,7 @@ smaller windows by itself before giving up, if the memory ran out before any fra
 | input not found: `<path>` | The clip or hint was moved, renamed or is on a drive that isn't connected. |
 | Could not open video: `<file>` (`<what ffprobe said>`) | ffprobe couldn't read the file: usually a damaged file, or a codec your ffmpeg can't decode. |
 | No hint frame found at `<path>` | The first-frame matte isn't at that path, or the folder has no image in it. Choose the hint again. |
-| Portrait clips (taller than wide, here `<w>x<h>`) need the 2.0.0-onnx.3 models or newer: this models folder's C-RADIO only takes landscape or square frames. | An older model set was chosen by hand on the Engine page. Set the models back to **Automatic** (the app's set is `2.0.0-onnx.4`). |
+| Portrait clips (taller than wide, here `<w>x<h>`) need the 2.0.0-onnx.3 models or newer: this models folder's C-RADIO only takes landscape or square frames. | An older model set was chosen by hand on the Engine page. Set the models back to **Automatic** (the set this version of the app downloads). |
 
 ### DNxHR 444 needs a frame of at least 256x120; this clip is `<w>x<h>` (H.264 takes any size)
 
@@ -211,12 +227,14 @@ In Engine settings, TensorRT:
   anyway."
 - "The background build stopped: `<reason>`", or a size's "couldn't be built: `<reason>`": press **Build now** to try
   again; what was built is kept.
-- The log line "TensorRT: the graphics driver or TensorRT changed; engines built for `<networks>` can't be used and
-  were removed" means they're built again for the new driver.
+- The log line "TensorRT: the graphics driver changed; engines built for `<folders>` can't be used and were removed"
+  means they're built again for the new driver. "TensorRT: engines built for `<folders>` (another TensorRT or ONNX
+  Runtime) weren't used for 30 days and were removed" frees the disk of an older version's engines; a folder another
+  installed copy still uses is kept.
 
 ## The command line
 
-The `corridorkey` command line (in the next development build, 1.0.0-dev.2) prints the same engine messages as
+The `corridorkey` command line (from 1.0.0-dev.2) prints the same engine messages as
 the app, and ends with an exit code that says what kind of problem it was and whether a retry can help: see
 [Command line, exit codes](Command-Line#exit-codes). In the app's [Console](Console), `doctor` checks the whole setup
 in one go and says how to fix each problem.

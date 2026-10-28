@@ -20,7 +20,26 @@ Everything is in **App settings → Updates**:
 - **Channel:** Stable or Development.
 - **Check automatically:** at start and every few hours. Off, the app only goes online for updates when you ask.
 - **Check now**, then **Download** when a new version is available, then **Restart now** when it's ready (disabled
-  while the queue runs: "After the queue finishes").
+  while the queue runs: "After the queue finishes"; while the Console's corridorkey or a download runs it says so and
+  waits).
+
+You don't have to open App settings to see an update. When there's something to do, it shows above every page and as
+a dot on **App settings** in the rail (a press opens Updates):
+
+| Step | What it says | Buttons |
+| --- | --- | --- |
+| Available | "1.0.0 Dev 2 is available, 45.3 MB." | **Download**, **Not now** |
+| Downloading | "Downloading 1.0.0 Dev 2…" and its progress | **Not now** |
+| Ready | "1.0.0 Dev 2 is ready: restart to use it." | **Restart now**, **Not now** |
+| Install failed | the reason, as it is | **Dismiss** |
+
+- **Restart now** waits while the queue, the Console's corridorkey, a download, a cache folder move or a TensorRT
+  build runs, and says which.
+- **Not now** hides that step of that version, also after a restart. The next step, or a newer version, shows again.
+  The dot on App settings stays while the update waits for you (to download, to restart, or after a failed install).
+- A failed install shows its reason until you dismiss it, and again if it fails again. A check that fails on its own
+  (no network) says so only in App settings → Updates.
+- With **Check automatically** off nothing changes: the app goes online for updates only when you press Check now.
 
 How it works, so nothing surprises you:
 
@@ -29,7 +48,8 @@ How it works, so nothing surprises you:
 - The new version is downloaded **next to the AppImage you're running**, as `CorridorKey-Desktop-<version>.AppImage`,
   and a `CorridorKey-Desktop.AppImage` link next to it is pointed at the newest one (so a launcher or shortcut aimed
   at that link always starts the newest version). The running file is never touched. The previous version is kept for
-  going back; older ones are cleaned up at the next start.
+  going back; older ones the updater downloaded are cleaned up at the next start. An AppImage you downloaded or put
+  there yourself is never removed.
 - It **never downgrades**: only newer versions are offered. Switching from Development to Stable installs nothing
   until a Stable release is newer than the build you have.
 
